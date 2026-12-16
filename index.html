@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>清代遼寧旗人寡婦再嫁分析 | CMGPD-LN</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --line:#e3e6ea; --text:#1f2328;
+    --muted:#667085; --accent:#1f6feb; --accent2:#e85d4a; --good:#0a7a3d;
+    --c1:#3d8f5f; --c2:#e07a5f; --c3:#5b8bd6;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:28px 20px 40px;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.6;}
+  .wrap{max-width:1100px;margin:0 auto;}
+  h1{font-size:26px;margin:0 0 6px;}
+  .lead{color:var(--muted);font-size:14.5px;margin:0 0 18px;}
+  .note{background:#eef4ff;border:1px solid #cfe0ff;color:#1d4ed8;border-radius:10px;padding:12px 14px;font-size:13.5px;margin:0 0 18px;}
+  .warn{background:#fff8e6;border:1px solid #f2df9b;color:#7a5a00;border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 18px;}
+  .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 18px;}
+  .control label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+  .control select{padding:8px 10px;border:1px solid #cfd6de;border-radius:8px;font-size:14px;background:#fff;min-width:180px;}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 20px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .stat .k{font-size:12.5px;color:var(--muted);}
+  .stat .v{font-size:24px;font-weight:700;margin-top:2px;color:var(--accent);}
+  .stat .v.small{font-size:20px;}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;}
+  @media (min-width: 900px){ .grid.two{grid-template-columns:1fr 1fr;} }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;}
+  .card h2{font-size:16px;margin:4px 6px 0;}
+  .card p.desc{font-size:12.8px;color:var(--muted);margin:2px 6px 8px;}
+  .chart{width:100%;height:360px;position:relative;}
+  .chart.tall{height:400px;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;padding:0 6px 6px;font-size:12.5px;color:#444;}
+  .leg{display:flex;align-items:center;gap:6px;}
+  .sw{width:12px;height:12px;border-radius:2px;display:inline-block;}
+  .tooltip{
+    position:fixed; pointer-events:none; background:rgba(30,30,30,.92); color:#fff;
+    padding:8px 10px; border-radius:8px; font-size:12.5px; line-height:1.5;
+    max-width:280px; z-index:999; display:none; box-shadow:0 4px 14px rgba(0,0,0,.2);
+  }
+  footer{margin-top:26px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;}
+  code{background:#eef1f5;padding:1px 5px;border-radius:4px;}
+  svg{width:100%;height:100%;display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>清代遼寧旗人寡婦再嫁：有無兒子與再嫁率</h1>
+  <p class="lead">資料來源：China Multi-Generational Panel Dataset, Liaoning (CMGPD-LN), 1749–1909（ICPSR 27063，1-2 學生用資料）。本頁為互動圖表，可切換對象與指標查看。</p>
+
+  <div class="note"><b>怎麼看：</b>用上方「分析對象」切換寡婦/鰥夫；滑鼠移到圖上可看各組人數（n）與再嫁率。圖表會即時更新（本頁不需外掛、不需上傳資料）。</div>
+  <div class="warn">
+    <b>欄位說明（對應 Q3）：</b>
+    <code>at_risk_remarry</code>＝喪偶且有再嫁風險的樣本（分析母體）；<code>next_remarry</code>＝下次登記時是否已再嫁（核心結果，1=再嫁）；<code>son_count</code>＝至該年累計出生兒子數（用於觀察「有無兒子」與再嫁關係）。
+    <br><b>注意：</b>資料提供的是「累計出生兒子數」而非「存活幼子數」，此處以 <code>son_count &gt; 0</code> 作為「有兒子」的近似指標。
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <label for="groupSel">分析對象</label>
+      <select id="groupSel">
+        <option value="female" selected>寡婦（女性，sex=1）</option>
+        <option value="male">鰥夫（男性，sex=2）</option>
+        <option value="all">全部喪偶者（合計）</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="decadeMinN">年代趨勢：隱藏樣本數小於</label>
+      <select id="decadeMinN">
+        <option value="0">0（全部顯示）</option>
+        <option value="30">30</option>
+        <option value="100" selected>100</option>
+        <option value="300">300</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">風險樣本數（母體）</div><div class="v" id="sTotal">-</div></div>
+    <div class="stat"><div class="k">下次登記已再嫁人數</div><div class="v" id="sRemarried">-</div></div>
+    <div class="stat"><div class="k">整體再嫁率</div><div class="v" id="sRate">-</div></div>
+    <div class="stat"><div class="k">資料年份範圍</div><div class="v small" id="sYears">-</div></div>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>1) 有無兒子 × 再嫁率</h2>
+      <p class="desc">比較有兒子（son_count&gt;0）與無兒子者的再嫁率。</p>
+      <div id="chartHasSon" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>2) 兒子數 × 再嫁率</h2>
+      <p class="desc">依累計兒子數（0~4+）觀察再嫁率變化。</p>
+      <div id="chartSonCount" class="chart"></div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:16px;">
+    <div class="card">
+      <h2>3) 年齡組 × 有無兒子 × 再嫁率</h2>
+      <p class="desc">不同年齡層（虛歲）下，有無兒子的再嫁率差異。再嫁主要集中於較年輕的喪偶者。</p>
+      <div class="legend"><span class="leg"><span class="sw" style="background:#e07a5f"></span>無兒子</span><span class="leg"><span class="sw" style="background:#3d8f5f"></span>有兒子</span></div>
+      <div id="chartAge" class="chart tall"></div>
+    </div>
+    <div class="card">
+      <h2>4) 年代趨勢：有無兒子的再嫁率（按十年）</h2>
+      <p class="desc">觀察不同年代下再嫁率與「有無兒子」差異的變化（可隱藏樣本過少年代）。</p>
+      <div class="legend"><span class="leg"><span class="sw" style="background:#e07a5f"></span>無兒子</span><span class="leg"><span class="sw" style="background:#3d8f5f"></span>有兒子</span></div>
+      <div id="chartDecade" class="chart tall"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div><b>研究問題（對應提案）：</b>清代遼寧旗人女性喪夫後，是否再嫁？「有無兒子」與年齡、年代如何影響再嫁率？</div>
+    <div style="margin-top:6px;"><b>欄位：</b>at_risk_remarry（母體）、next_remarry（是否再嫁）、son_count（累計兒子數）、age_in_sui（虛歲）、year（登記年）。</div>
+    <div style="margin-top:6px;"><b>資料來源：</b>Lee, James Z., Campbell, Cameron D., and Chen, Shuang. China Multi-Generational Panel Dataset, Liaoning (CMGPD-LN), 1749-1909. ICPSR 27063.</div>
+  </footer>
+</div>
+<div class="tooltip" id="tip"></div>
+
+<script>
+const DATA = {"meta": {"title": "清代遼寧旗人寡婦再嫁分析", "source": "China Multi-Generational Panel Dataset, Liaoning (CMGPD-LN), 1749-1909 (ICPSR 27063)", "note": "樣本為 at_risk_remarry=1（喪偶且有再嫁風險）且 next_remarry 有記錄者。再嫁定義為 next_remarry=1（下次登記時已再嫁）。「有無兒子」以 son_count（至該年累計出生兒子數）是否>0 近似；資料未直接提供「存活幼子」欄位。年齡為虛歲(age_in_sui)。"}, "female": {"summary": {"total": 56828, "remarried": 352, "rate": 0.619, "year_min": 1756, "year_max": 1906}, "by_has_son": [{"has_son": "有兒子", "n": 49678, "remarried": 223, "rate": 0.449}, {"has_son": "無兒子", "n": 7150, "remarried": 129, "rate": 1.804}], "by_son_count": [{"son_bin": "0人", "n": 7150, "remarried": 129, "rate": 1.804}, {"son_bin": "1人", "n": 24116, "remarried": 161, "rate": 0.668}, {"son_bin": "2人", "n": 14469, "remarried": 50, "rate": 0.346}, {"son_bin": "3人", "n": 6998, "remarried": 9, "rate": 0.129}, {"son_bin": "4人以上", "n": 4095, "remarried": 3, "rate": 0.073}], "by_age_has_son": [{"age_group": "10-19", "has_son": "有兒子", "n": 20, "remarried": 0, "rate": 0.0}, {"age_group": "10-19", "has_son": "無兒子", "n": 9, "remarried": 4, "rate": 44.444}, {"age_group": "20-29", "has_son": "有兒子", "n": 719, "remarried": 42, "rate": 5.841}, {"age_group": "20-29", "has_son": "無兒子", "n": 363, "remarried": 58, "rate": 15.978}, {"age_group": "30-39", "has_son": "有兒子", "n": 2872, "remarried": 79, "rate": 2.751}, {"age_group": "30-39", "has_son": "無兒子", "n": 764, "remarried": 35, "rate": 4.581}, {"age_group": "40-49", "has_son": "有兒子", "n": 6990, "remarried": 64, "rate": 0.916}, {"age_group": "40-49", "has_son": "無兒子", "n": 1213, "remarried": 25, "rate": 2.061}, {"age_group": "50-59", "has_son": "有兒子", "n": 11814, "remarried": 25, "rate": 0.212}, {"age_group": "50-59", "has_son": "無兒子", "n": 1594, "remarried": 7, "rate": 0.439}, {"age_group": "60+", "has_son": "有兒子", "n": 27263, "remarried": 13, "rate": 0.048}, {"age_group": "60+", "has_son": "無兒子", "n": 3207, "remarried": 0, "rate": 0.0}], "by_decade_has_son": [{"decade": "1750", "has_son": "有兒子", "n": 448, "remarried": 5, "rate": 1.116}, {"decade": "1750", "has_son": "無兒子", "n": 42, "remarried": 0, "rate": 0.0}, {"decade": "1760", "has_son": "有兒子", "n": 240, "remarried": 2, "rate": 0.833}, {"decade": "1760", "has_son": "無兒子", "n": 33, "remarried": 0, "rate": 0.0}, {"decade": "1770", "has_son": "有兒子", "n": 697, "remarried": 2, "rate": 0.287}, {"decade": "1770", "has_son": "無兒子", "n": 69, "remarried": 0, "rate": 0.0}, {"decade": "1780", "has_son": "有兒子", "n": 1156, "remarried": 8, "rate": 0.692}, {"decade": "1780", "has_son": "無兒子", "n": 157, "remarried": 14, "rate": 8.917}, {"decade": "1790", "has_son": "有兒子", "n": 2650, "remarried": 10, "rate": 0.377}, {"decade": "1790", "has_son": "無兒子", "n": 304, "remarried": 3, "rate": 0.987}, {"decade": "1800", "has_son": "有兒子", "n": 1514, "remarried": 8, "rate": 0.528}, {"decade": "1800", "has_son": "無兒子", "n": 188, "remarried": 2, "rate": 1.064}, {"decade": "1810", "has_son": "有兒子", "n": 3860, "remarried": 36, "rate": 0.933}, {"decade": "1810", "has_son": "無兒子", "n": 589, "remarried": 17, "rate": 2.886}, {"decade": "1820", "has_son": "有兒子", "n": 4976, "remarried": 29, "rate": 0.583}, {"decade": "1820", "has_son": "無兒子", "n": 772, "remarried": 21, "rate": 2.72}, {"decade": "1830", "has_son": "有兒子", "n": 4636, "remarried": 27, "rate": 0.582}, {"decade": "1830", "has_son": "無兒子", "n": 778, "remarried": 20, "rate": 2.571}, {"decade": "1840", "has_son": "有兒子", "n": 5569, "remarried": 18, "rate": 0.323}, {"decade": "1840", "has_son": "無兒子", "n": 877, "remarried": 9, "rate": 1.026}, {"decade": "1850", "has_son": "有兒子", "n": 4070, "remarried": 10, "rate": 0.246}, {"decade": "1850", "has_son": "無兒子", "n": 592, "remarried": 8, "rate": 1.351}, {"decade": "1860", "has_son": "有兒子", "n": 4434, "remarried": 18, "rate": 0.406}, {"decade": "1860", "has_son": "無兒子", "n": 723, "remarried": 10, "rate": 1.383}, {"decade": "1870", "has_son": "有兒子", "n": 6131, "remarried": 16, "rate": 0.261}, {"decade": "1870", "has_son": "無兒子", "n": 884, "remarried": 10, "rate": 1.131}, {"decade": "1880", "has_son": "有兒子", "n": 3472, "remarried": 6, "rate": 0.173}, {"decade": "1880", "has_son": "無兒子", "n": 521, "remarried": 6, "rate": 1.152}, {"decade": "1900", "has_son": "有兒子", "n": 5825, "remarried": 28, "rate": 0.481}, {"decade": "1900", "has_son": "無兒子", "n": 621, "remarried": 9, "rate": 1.449}], "by_age": [{"age_group": "10-19", "n": 29, "remarried": 4, "rate": 13.793}, {"age_group": "20-29", "n": 1082, "remarried": 100, "rate": 9.242}, {"age_group": "30-39", "n": 3636, "remarried": 114, "rate": 3.135}, {"age_group": "40-49", "n": 8203, "remarried": 89, "rate": 1.085}, {"age_group": "50-59", "n": 13408, "remarried": 32, "rate": 0.239}, {"age_group": "60+", "n": 30470, "remarried": 13, "rate": 0.043}], "by_decade": [{"decade": "1750", "n": 490, "remarried": 5, "rate": 1.02}, {"decade": "1760", "n": 273, "remarried": 2, "rate": 0.733}, {"decade": "1770", "n": 766, "remarried": 2, "rate": 0.261}, {"decade": "1780", "n": 1313, "remarried": 22, "rate": 1.676}, {"decade": "1790", "n": 2954, "remarried": 13, "rate": 0.44}, {"decade": "1800", "n": 1702, "remarried": 10, "rate": 0.588}, {"decade": "1810", "n": 4449, "remarried": 53, "rate": 1.191}, {"decade": "1820", "n": 5748, "remarried": 50, "rate": 0.87}, {"decade": "1830", "n": 5414, "remarried": 47, "rate": 0.868}, {"decade": "1840", "n": 6446, "remarried": 27, "rate": 0.419}, {"decade": "1850", "n": 4662, "remarried": 18, "rate": 0.386}, {"decade": "1860", "n": 5157, "remarried": 28, "rate": 0.543}, {"decade": "1870", "n": 7015, "remarried": 26, "rate": 0.371}, {"decade": "1880", "n": 3993, "remarried": 12, "rate": 0.301}, {"decade": "1900", "n": 6446, "remarried": 37, "rate": 0.574}], "by_age_son_detail": [{"age_group": "10-19", "son_bin": "0人", "n": 9, "remarried": 4, "rate": 44.444}, {"age_group": "10-19", "son_bin": "1人", "n": 12, "remarried": 0, "rate": 0.0}, {"age_group": "10-19", "son_bin": "2人", "n": 3, "remarried": 0, "rate": 0.0}, {"age_group": "10-19", "son_bin": "3人", "n": 3, "remarried": 0, "rate": 0.0}, {"age_group": "10-19", "son_bin": "4人以上", "n": 2, "remarried": 0, "rate": 0.0}, {"age_group": "20-29", "son_bin": "0人", "n": 363, "remarried": 58, "rate": 15.978}, {"age_group": "20-29", "son_bin": "1人", "n": 588, "remarried": 35, "rate": 5.952}, {"age_group": "20-29", "son_bin": "2人", "n": 111, "remarried": 6, "rate": 5.405}, {"age_group": "20-29", "son_bin": "3人", "n": 17, "remarried": 1, "rate": 5.882}, {"age_group": "20-29", "son_bin": "4人以上", "n": 3, "remarried": 0, "rate": 0.0}, {"age_group": "30-39", "son_bin": "0人", "n": 764, "remarried": 35, "rate": 4.581}, {"age_group": "30-39", "son_bin": "1人", "n": 1992, "remarried": 58, "rate": 2.912}, {"age_group": "30-39", "son_bin": "2人", "n": 648, "remarried": 18, "rate": 2.778}, {"age_group": "30-39", "son_bin": "3人", "n": 184, "remarried": 2, "rate": 1.087}, {"age_group": "30-39", "son_bin": "4人以上", "n": 48, "remarried": 1, "rate": 2.083}, {"age_group": "40-49", "son_bin": "0人", "n": 1213, "remarried": 25, "rate": 2.061}, {"age_group": "40-49", "son_bin": "1人", "n": 3866, "remarried": 43, "rate": 1.112}, {"age_group": "40-49", "son_bin": "2人", "n": 2005, "remarried": 16, "rate": 0.798}, {"age_group": "40-49", "son_bin": "3人", "n": 735, "remarried": 4, "rate": 0.544}, {"age_group": "40-49", "son_bin": "4人以上", "n": 384, "remarried": 1, "rate": 0.26}, {"age_group": "50-59", "son_bin": "0人", "n": 1594, "remarried": 7, "rate": 0.439}, {"age_group": "50-59", "son_bin": "1人", "n": 5618, "remarried": 17, "rate": 0.303}, {"age_group": "50-59", "son_bin": "2人", "n": 3547, "remarried": 6, "rate": 0.169}, {"age_group": "50-59", "son_bin": "3人", "n": 1676, "remarried": 1, "rate": 0.06}, {"age_group": "50-59", "son_bin": "4人以上", "n": 973, "remarried": 1, "rate": 0.103}, {"age_group": "60+", "son_bin": "0人", "n": 3207, "remarried": 0, "rate": 0.0}, {"age_group": "60+", "son_bin": "1人", "n": 12040, "remarried": 8, "rate": 0.066}, {"age_group": "60+", "son_bin": "2人", "n": 8155, "remarried": 4, "rate": 0.049}, {"age_group": "60+", "son_bin": "3人", "n": 4383, "remarried": 1, "rate": 0.023}, {"age_group": "60+", "son_bin": "4人以上", "n": 2685, "remarried": 0, "rate": 0.0}]}, "male": {"summary": {"total": 38460, "remarried": 2100, "rate": 5.46, "year_min": 1756, "year_max": 1906}, "by_has_son": [{"has_son": "有兒子", "n": 25635, "remarried": 990, "rate": 3.862}, {"has_son": "無兒子", "n": 12825, "remarried": 1110, "rate": 8.655}], "by_son_count": [{"son_bin": "0人", "n": 12825, "remarried": 1110, "rate": 8.655}, {"son_bin": "1人", "n": 13553, "remarried": 593, "rate": 4.375}, {"son_bin": "2人", "n": 6570, "remarried": 228, "rate": 3.47}, {"son_bin": "3人", "n": 3325, "remarried": 108, "rate": 3.248}, {"son_bin": "4人以上", "n": 2187, "remarried": 61, "rate": 2.789}], "by_age_has_son": [{"age_group": "10-19", "has_son": "有兒子", "n": 20, "remarried": 11, "rate": 55.0}, {"age_group": "10-19", "has_son": "無兒子", "n": 107, "remarried": 39, "rate": 36.449}, {"age_group": "20-29", "has_son": "有兒子", "n": 498, "remarried": 130, "rate": 26.104}, {"age_group": "20-29", "has_son": "無兒子", "n": 1063, "remarried": 346, "rate": 32.549}, {"age_group": "30-39", "has_son": "有兒子", "n": 1932, "remarried": 301, "rate": 15.58}, {"age_group": "30-39", "has_son": "無兒子", "n": 2272, "remarried": 382, "rate": 16.813}, {"age_group": "40-49", "has_son": "有兒子", "n": 4259, "remarried": 273, "rate": 6.41}, {"age_group": "40-49", "has_son": "無兒子", "n": 2754, "remarried": 203, "rate": 7.371}, {"age_group": "50-59", "has_son": "有兒子", "n": 6371, "remarried": 169, "rate": 2.653}, {"age_group": "50-59", "has_son": "無兒子", "n": 2717, "remarried": 81, "rate": 2.981}, {"age_group": "60+", "has_son": "有兒子", "n": 12555, "remarried": 106, "rate": 0.844}, {"age_group": "60+", "has_son": "無兒子", "n": 3912, "remarried": 59, "rate": 1.508}], "by_decade_has_son": [{"decade": "1750", "has_son": "有兒子", "n": 115, "remarried": 8, "rate": 6.957}, {"decade": "1750", "has_son": "無兒子", "n": 233, "remarried": 22, "rate": 9.442}, {"decade": "1760", "has_son": "有兒子", "n": 101, "remarried": 9, "rate": 8.911}, {"decade": "1760", "has_son": "無兒子", "n": 102, "remarried": 4, "rate": 3.922}, {"decade": "1770", "has_son": "有兒子", "n": 240, "remarried": 11, "rate": 4.583}, {"decade": "1770", "has_son": "無兒子", "n": 162, "remarried": 15, "rate": 9.259}, {"decade": "1780", "has_son": "有兒子", "n": 562, "remarried": 42, "rate": 7.473}, {"decade": "1780", "has_son": "無兒子", "n": 344, "remarried": 48, "rate": 13.953}, {"decade": "1790", "has_son": "有兒子", "n": 1353, "remarried": 70, "rate": 5.174}, {"decade": "1790", "has_son": "無兒子", "n": 744, "remarried": 73, "rate": 9.812}, {"decade": "1800", "has_son": "有兒子", "n": 802, "remarried": 39, "rate": 4.863}, {"decade": "1800", "has_son": "無兒子", "n": 351, "remarried": 29, "rate": 8.262}, {"decade": "1810", "has_son": "有兒子", "n": 1548, "remarried": 58, "rate": 3.747}, {"decade": "1810", "has_son": "無兒子", "n": 862, "remarried": 81, "rate": 9.397}, {"decade": "1820", "has_son": "有兒子", "n": 2478, "remarried": 91, "rate": 3.672}, {"decade": "1820", "has_son": "無兒子", "n": 1536, "remarried": 113, "rate": 7.357}, {"decade": "1830", "has_son": "有兒子", "n": 2402, "remarried": 77, "rate": 3.206}, {"decade": "1830", "has_son": "無兒子", "n": 1330, "remarried": 99, "rate": 7.444}, {"decade": "1840", "has_son": "有兒子", "n": 2793, "remarried": 105, "rate": 3.759}, {"decade": "1840", "has_son": "無兒子", "n": 1213, "remarried": 96, "rate": 7.914}, {"decade": "1850", "has_son": "有兒子", "n": 2032, "remarried": 64, "rate": 3.15}, {"decade": "1850", "has_son": "無兒子", "n": 970, "remarried": 82, "rate": 8.454}, {"decade": "1860", "has_son": "有兒子", "n": 2356, "remarried": 85, "rate": 3.608}, {"decade": "1860", "has_son": "無兒子", "n": 1073, "remarried": 99, "rate": 9.226}, {"decade": "1870", "has_son": "有兒子", "n": 3159, "remarried": 119, "rate": 3.767}, {"decade": "1870", "has_son": "無兒子", "n": 1572, "remarried": 151, "rate": 9.606}, {"decade": "1880", "has_son": "有兒子", "n": 1912, "remarried": 54, "rate": 2.824}, {"decade": "1880", "has_son": "無兒子", "n": 769, "remarried": 62, "rate": 8.062}, {"decade": "1900", "has_son": "有兒子", "n": 3782, "remarried": 158, "rate": 4.178}, {"decade": "1900", "has_son": "無兒子", "n": 1564, "remarried": 136, "rate": 8.696}], "by_age": [{"age_group": "10-19", "n": 127, "remarried": 50, "rate": 39.37}, {"age_group": "20-29", "n": 1561, "remarried": 476, "rate": 30.493}, {"age_group": "30-39", "n": 4204, "remarried": 683, "rate": 16.246}, {"age_group": "40-49", "n": 7013, "remarried": 476, "rate": 6.787}, {"age_group": "50-59", "n": 9088, "remarried": 250, "rate": 2.751}, {"age_group": "60+", "n": 16467, "remarried": 165, "rate": 1.002}], "by_decade": [{"decade": "1750", "n": 348, "remarried": 30, "rate": 8.621}, {"decade": "1760", "n": 203, "remarried": 13, "rate": 6.404}, {"decade": "1770", "n": 402, "remarried": 26, "rate": 6.468}, {"decade": "1780", "n": 906, "remarried": 90, "rate": 9.934}, {"decade": "1790", "n": 2097, "remarried": 143, "rate": 6.819}, {"decade": "1800", "n": 1153, "remarried": 68, "rate": 5.898}, {"decade": "1810", "n": 2410, "remarried": 139, "rate": 5.768}, {"decade": "1820", "n": 4014, "remarried": 204, "rate": 5.082}, {"decade": "1830", "n": 3732, "remarried": 176, "rate": 4.716}, {"decade": "1840", "n": 4006, "remarried": 201, "rate": 5.017}, {"decade": "1850", "n": 3002, "remarried": 146, "rate": 4.863}, {"decade": "1860", "n": 3429, "remarried": 184, "rate": 5.366}, {"decade": "1870", "n": 4731, "remarried": 270, "rate": 5.707}, {"decade": "1880", "n": 2681, "remarried": 116, "rate": 4.327}, {"decade": "1900", "n": 5346, "remarried": 294, "rate": 5.499}], "by_age_son_detail": [{"age_group": "10-19", "son_bin": "0人", "n": 107, "remarried": 39, "rate": 36.449}, {"age_group": "10-19", "son_bin": "1人", "n": 18, "remarried": 9, "rate": 50.0}, {"age_group": "10-19", "son_bin": "2人", "n": 2, "remarried": 2, "rate": 100.0}, {"age_group": "20-29", "son_bin": "0人", "n": 1063, "remarried": 346, "rate": 32.549}, {"age_group": "20-29", "son_bin": "1人", "n": 404, "remarried": 106, "rate": 26.238}, {"age_group": "20-29", "son_bin": "2人", "n": 75, "remarried": 21, "rate": 28.0}, {"age_group": "20-29", "son_bin": "3人", "n": 15, "remarried": 3, "rate": 20.0}, {"age_group": "20-29", "son_bin": "4人以上", "n": 4, "remarried": 0, "rate": 0.0}, {"age_group": "30-39", "son_bin": "0人", "n": 2272, "remarried": 382, "rate": 16.813}, {"age_group": "30-39", "son_bin": "1人", "n": 1402, "remarried": 204, "rate": 14.551}, {"age_group": "30-39", "son_bin": "2人", "n": 378, "remarried": 64, "rate": 16.931}, {"age_group": "30-39", "son_bin": "3人", "n": 107, "remarried": 24, "rate": 22.43}, {"age_group": "30-39", "son_bin": "4人以上", "n": 45, "remarried": 9, "rate": 20.0}, {"age_group": "40-49", "son_bin": "0人", "n": 2754, "remarried": 203, "rate": 7.371}, {"age_group": "40-49", "son_bin": "1人", "n": 2634, "remarried": 155, "rate": 5.885}, {"age_group": "40-49", "son_bin": "2人", "n": 1020, "remarried": 68, "rate": 6.667}, {"age_group": "40-49", "son_bin": "3人", "n": 397, "remarried": 35, "rate": 8.816}, {"age_group": "40-49", "son_bin": "4人以上", "n": 208, "remarried": 15, "rate": 7.212}, {"age_group": "50-59", "son_bin": "0人", "n": 2717, "remarried": 81, "rate": 2.981}, {"age_group": "50-59", "son_bin": "1人", "n": 3381, "remarried": 77, "rate": 2.277}, {"age_group": "50-59", "son_bin": "2人", "n": 1682, "remarried": 45, "rate": 2.675}, {"age_group": "50-59", "son_bin": "3人", "n": 832, "remarried": 29, "rate": 3.486}, {"age_group": "50-59", "son_bin": "4人以上", "n": 476, "remarried": 18, "rate": 3.782}, {"age_group": "60+", "son_bin": "0人", "n": 3912, "remarried": 59, "rate": 1.508}, {"age_group": "60+", "son_bin": "1人", "n": 5714, "remarried": 42, "rate": 0.735}, {"age_group": "60+", "son_bin": "2人", "n": 3413, "remarried": 28, "rate": 0.82}, {"age_group": "60+", "son_bin": "3人", "n": 1974, "remarried": 17, "rate": 0.861}, {"age_group": "60+", "son_bin": "4人以上", "n": 1454, "remarried": 19, "rate": 1.307}]}, "all": {"summary": {"total": 95288, "remarried": 2452, "rate": 2.573, "year_min": 1756, "year_max": 1906}, "by_has_son": [{"has_son": "有兒子", "n": 75313, "remarried": 1213, "rate": 1.611}, {"has_son": "無兒子", "n": 19975, "remarried": 1239, "rate": 6.203}], "by_son_count": [{"son_bin": "0人", "n": 19975, "remarried": 1239, "rate": 6.203}, {"son_bin": "1人", "n": 37669, "remarried": 754, "rate": 2.002}, {"son_bin": "2人", "n": 21039, "remarried": 278, "rate": 1.321}, {"son_bin": "3人", "n": 10323, "remarried": 117, "rate": 1.133}, {"son_bin": "4人以上", "n": 6282, "remarried": 64, "rate": 1.019}], "by_age_has_son": [{"age_group": "10-19", "has_son": "有兒子", "n": 40, "remarried": 11, "rate": 27.5}, {"age_group": "10-19", "has_son": "無兒子", "n": 116, "remarried": 43, "rate": 37.069}, {"age_group": "20-29", "has_son": "有兒子", "n": 1217, "remarried": 172, "rate": 14.133}, {"age_group": "20-29", "has_son": "無兒子", "n": 1426, "remarried": 404, "rate": 28.331}, {"age_group": "30-39", "has_son": "有兒子", "n": 4804, "remarried": 380, "rate": 7.91}, {"age_group": "30-39", "has_son": "無兒子", "n": 3036, "remarried": 417, "rate": 13.735}, {"age_group": "40-49", "has_son": "有兒子", "n": 11249, "remarried": 337, "rate": 2.996}, {"age_group": "40-49", "has_son": "無兒子", "n": 3967, "remarried": 228, "rate": 5.747}, {"age_group": "50-59", "has_son": "有兒子", "n": 18185, "remarried": 194, "rate": 1.067}, {"age_group": "50-59", "has_son": "無兒子", "n": 4311, "remarried": 88, "rate": 2.041}, {"age_group": "60+", "has_son": "有兒子", "n": 39818, "remarried": 119, "rate": 0.299}, {"age_group": "60+", "has_son": "無兒子", "n": 7119, "remarried": 59, "rate": 0.829}], "by_decade_has_son": [{"decade": "1750", "has_son": "有兒子", "n": 563, "remarried": 13, "rate": 2.309}, {"decade": "1750", "has_son": "無兒子", "n": 275, "remarried": 22, "rate": 8.0}, {"decade": "1760", "has_son": "有兒子", "n": 341, "remarried": 11, "rate": 3.226}, {"decade": "1760", "has_son": "無兒子", "n": 135, "remarried": 4, "rate": 2.963}, {"decade": "1770", "has_son": "有兒子", "n": 937, "remarried": 13, "rate": 1.387}, {"decade": "1770", "has_son": "無兒子", "n": 231, "remarried": 15, "rate": 6.494}, {"decade": "1780", "has_son": "有兒子", "n": 1718, "remarried": 50, "rate": 2.91}, {"decade": "1780", "has_son": "無兒子", "n": 501, "remarried": 62, "rate": 12.375}, {"decade": "1790", "has_son": "有兒子", "n": 4003, "remarried": 80, "rate": 1.999}, {"decade": "1790", "has_son": "無兒子", "n": 1048, "remarried": 76, "rate": 7.252}, {"decade": "1800", "has_son": "有兒子", "n": 2316, "remarried": 47, "rate": 2.029}, {"decade": "1800", "has_son": "無兒子", "n": 539, "remarried": 31, "rate": 5.751}, {"decade": "1810", "has_son": "有兒子", "n": 5408, "remarried": 94, "rate": 1.738}, {"decade": "1810", "has_son": "無兒子", "n": 1451, "remarried": 98, "rate": 6.754}, {"decade": "1820", "has_son": "有兒子", "n": 7454, "remarried": 120, "rate": 1.61}, {"decade": "1820", "has_son": "無兒子", "n": 2308, "remarried": 134, "rate": 5.806}, {"decade": "1830", "has_son": "有兒子", "n": 7038, "remarried": 104, "rate": 1.478}, {"decade": "1830", "has_son": "無兒子", "n": 2108, "remarried": 119, "rate": 5.645}, {"decade": "1840", "has_son": "有兒子", "n": 8362, "remarried": 123, "rate": 1.471}, {"decade": "1840", "has_son": "無兒子", "n": 2090, "remarried": 105, "rate": 5.024}, {"decade": "1850", "has_son": "有兒子", "n": 6102, "remarried": 74, "rate": 1.213}, {"decade": "1850", "has_son": "無兒子", "n": 1562, "remarried": 90, "rate": 5.762}, {"decade": "1860", "has_son": "有兒子", "n": 6790, "remarried": 103, "rate": 1.517}, {"decade": "1860", "has_son": "無兒子", "n": 1796, "remarried": 109, "rate": 6.069}, {"decade": "1870", "has_son": "有兒子", "n": 9290, "remarried": 135, "rate": 1.453}, {"decade": "1870", "has_son": "無兒子", "n": 2456, "remarried": 161, "rate": 6.555}, {"decade": "1880", "has_son": "有兒子", "n": 5384, "remarried": 60, "rate": 1.114}, {"decade": "1880", "has_son": "無兒子", "n": 1290, "remarried": 68, "rate": 5.271}, {"decade": "1900", "has_son": "有兒子", "n": 9607, "remarried": 186, "rate": 1.936}, {"decade": "1900", "has_son": "無兒子", "n": 2185, "remarried": 145, "rate": 6.636}], "by_age": [{"age_group": "10-19", "n": 156, "remarried": 54, "rate": 34.615}, {"age_group": "20-29", "n": 2643, "remarried": 576, "rate": 21.793}, {"age_group": "30-39", "n": 7840, "remarried": 797, "rate": 10.166}, {"age_group": "40-49", "n": 15216, "remarried": 565, "rate": 3.713}, {"age_group": "50-59", "n": 22496, "remarried": 282, "rate": 1.254}, {"age_group": "60+", "n": 46937, "remarried": 178, "rate": 0.379}], "by_decade": [{"decade": "1750", "n": 838, "remarried": 35, "rate": 4.177}, {"decade": "1760", "n": 476, "remarried": 15, "rate": 3.151}, {"decade": "1770", "n": 1168, "remarried": 28, "rate": 2.397}, {"decade": "1780", "n": 2219, "remarried": 112, "rate": 5.047}, {"decade": "1790", "n": 5051, "remarried": 156, "rate": 3.088}, {"decade": "1800", "n": 2855, "remarried": 78, "rate": 2.732}, {"decade": "1810", "n": 6859, "remarried": 192, "rate": 2.799}, {"decade": "1820", "n": 9762, "remarried": 254, "rate": 2.602}, {"decade": "1830", "n": 9146, "remarried": 223, "rate": 2.438}, {"decade": "1840", "n": 10452, "remarried": 228, "rate": 2.181}, {"decade": "1850", "n": 7664, "remarried": 164, "rate": 2.14}, {"decade": "1860", "n": 8586, "remarried": 212, "rate": 2.469}, {"decade": "1870", "n": 11746, "remarried": 296, "rate": 2.52}, {"decade": "1880", "n": 6674, "remarried": 128, "rate": 1.918}, {"decade": "1900", "n": 11792, "remarried": 331, "rate": 2.807}], "by_age_son_detail": [{"age_group": "10-19", "son_bin": "0人", "n": 116, "remarried": 43, "rate": 37.069}, {"age_group": "10-19", "son_bin": "1人", "n": 30, "remarried": 9, "rate": 30.0}, {"age_group": "10-19", "son_bin": "2人", "n": 5, "remarried": 2, "rate": 40.0}, {"age_group": "10-19", "son_bin": "3人", "n": 3, "remarried": 0, "rate": 0.0}, {"age_group": "10-19", "son_bin": "4人以上", "n": 2, "remarried": 0, "rate": 0.0}, {"age_group": "20-29", "son_bin": "0人", "n": 1426, "remarried": 404, "rate": 28.331}, {"age_group": "20-29", "son_bin": "1人", "n": 992, "remarried": 141, "rate": 14.214}, {"age_group": "20-29", "son_bin": "2人", "n": 186, "remarried": 27, "rate": 14.516}, {"age_group": "20-29", "son_bin": "3人", "n": 32, "remarried": 4, "rate": 12.5}, {"age_group": "20-29", "son_bin": "4人以上", "n": 7, "remarried": 0, "rate": 0.0}, {"age_group": "30-39", "son_bin": "0人", "n": 3036, "remarried": 417, "rate": 13.735}, {"age_group": "30-39", "son_bin": "1人", "n": 3394, "remarried": 262, "rate": 7.72}, {"age_group": "30-39", "son_bin": "2人", "n": 1026, "remarried": 82, "rate": 7.992}, {"age_group": "30-39", "son_bin": "3人", "n": 291, "remarried": 26, "rate": 8.935}, {"age_group": "30-39", "son_bin": "4人以上", "n": 93, "remarried": 10, "rate": 10.753}, {"age_group": "40-49", "son_bin": "0人", "n": 3967, "remarried": 228, "rate": 5.747}, {"age_group": "40-49", "son_bin": "1人", "n": 6500, "remarried": 198, "rate": 3.046}, {"age_group": "40-49", "son_bin": "2人", "n": 3025, "remarried": 84, "rate": 2.777}, {"age_group": "40-49", "son_bin": "3人", "n": 1132, "remarried": 39, "rate": 3.445}, {"age_group": "40-49", "son_bin": "4人以上", "n": 592, "remarried": 16, "rate": 2.703}, {"age_group": "50-59", "son_bin": "0人", "n": 4311, "remarried": 88, "rate": 2.041}, {"age_group": "50-59", "son_bin": "1人", "n": 8999, "remarried": 94, "rate": 1.045}, {"age_group": "50-59", "son_bin": "2人", "n": 5229, "remarried": 51, "rate": 0.975}, {"age_group": "50-59", "son_bin": "3人", "n": 2508, "remarried": 30, "rate": 1.196}, {"age_group": "50-59", "son_bin": "4人以上", "n": 1449, "remarried": 19, "rate": 1.311}, {"age_group": "60+", "son_bin": "0人", "n": 7119, "remarried": 59, "rate": 0.829}, {"age_group": "60+", "son_bin": "1人", "n": 17754, "remarried": 50, "rate": 0.282}, {"age_group": "60+", "son_bin": "2人", "n": 11568, "remarried": 32, "rate": 0.277}, {"age_group": "60+", "son_bin": "3人", "n": 6357, "remarried": 18, "rate": 0.283}, {"age_group": "60+", "son_bin": "4人以上", "n": 4139, "remarried": 19, "rate": 0.459}]}};
+const tip = document.getElementById('tip');
+const groupSel = document.getElementById('groupSel');
+const decadeMinN = document.getElementById('decadeMinN');
+
+function fmtPct(v){ return (v==null||isNaN(v)) ? '-' : Number(v).toFixed(2) + '%'; }
+function fmtN(v){ return Number(v).toLocaleString('en-US'); }
+function getGroup(){ return DATA[groupSel.value]; }
+function colorFor(name){ if(String(name).includes('無')) return '#e07a5f'; if(String(name).includes('有')) return '#3d8f5f'; return '#5b8bd6'; }
+function esc(s){ return String(s).replace(/[&<>]/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m])); }
+
+function showTip(html, evt){
+  tip.innerHTML = html; tip.style.display='block';
+  const pad=12; let x=evt.clientX+pad, y=evt.clientY+pad;
+  const r=tip.getBoundingClientRect(), w=r.width||260, h=r.height||80;
+  if(x+w>window.innerWidth-8) x=evt.clientX-w-pad;
+  if(y+h>window.innerHeight-8) y=evt.clientY-h-pad;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+}
+function hideTip(){ tip.style.display='none'; }
+
+function updateStats(){
+  const g=getGroup();
+  document.getElementById('sTotal').textContent = fmtN(g.summary.total);
+  document.getElementById('sRemarried').textContent = fmtN(g.summary.remarried);
+  document.getElementById('sRate').textContent = fmtPct(g.summary.rate);
+  document.getElementById('sYears').textContent = g.summary.year_min + '–' + g.summary.year_max;
+}
+
+function niceMax(v){
+  if(v<=0) return 1;
+  const pow = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v/pow;
+  let step = n<=1?1: n<=2?2: n<=5?5:10;
+  return step*pow;
+}
+
+function renderBarChart(containerId, items, opts){
+  // items: [{label, value, n, remarried, color, group}]
+  const el = document.getElementById(containerId);
+  const W = el.clientWidth || 500;
+  const H = el.clientHeight || 360;
+  const m = {t:20,r:20,b:50,l:58};
+  const iw = W-m.l-m.r, ih = H-m.t-m.b;
+  const maxV = Math.max(...items.map(d=>d.value), 0);
+  const yMax = Math.max(niceMax(maxV*1.25), 1);
+  const y = v => m.t + ih - (v/yMax)*ih;
+  const xBand = iw / items.length;
+  const barW = Math.min(xBand*0.58, 90);
+  const ticks = 5;
+  let svg = <svg viewBox="0 0  " xmlns="http://www.w3.org/2000/svg" role="img">;
+  svg += <rect x="0" y="0" width="" height="" fill="white"/>;
+  // grid + y axis
+  for(let i=0;i<=ticks;i++){
+    const val = (yMax/ticks)*i;
+    const yy = y(val);
+    svg += <line x1="" y1="" x2="" y2="" stroke="#e7e9ed" stroke-width="1"/>;
+    svg += <text x="" y="" text-anchor="end" font-size="12" fill="#666">%</text>;
+  }
+  // axis labels
+  svg += <text x="" y="" transform="rotate(-90 14 )" text-anchor="middle" font-size="12" fill="#666">再嫁率（%）</text>;
+  // bars
+  items.forEach((d,i)=>{
+    const cx = m.l + i*xBand + xBand/2;
+    const bx = cx - barW/2;
+    const by = y(d.value);
+    const bh = Math.max(0, m.t+ih-by);
+    const color = d.color || '#5b8bd6';
+    const label = esc(d.label);
+    const payload = encodeURIComponent(JSON.stringify(d));
+    svg += <rect class="bar" data-d="" x="" y="" width="" height="" rx="3" fill="" opacity="0.9"></rect>;
+    svg += <text x="" y="" text-anchor="middle" font-size="12" fill="#333"></text>;
+    svg += <text x="" y="" text-anchor="middle" font-size="12" fill="#444"></text>;
+  });
+  // x axis line
+  svg += <line x1="" y1="" x2="" y2="" stroke="#999" stroke-width="1"/>;
+  if(opts && opts.xLabel){
+    svg += <text x="" y="" text-anchor="middle" font-size="12" fill="#666"></text>;
+  }
+  svg += </svg>;
+  el.innerHTML = svg;
+  bindBarTooltips(el);
+}
+
+function renderGroupedBarChart(containerId, categories, series, opts){
+  // series: [{name,color, values:[{value,n,remarried}]}] aligned to categories
+  const el = document.getElementById(containerId);
+  const W = el.clientWidth || 500;
+  const H = el.clientHeight || 400;
+  const m = {t:20,r:20,b:58,l:58};
+  const iw = W-m.l-m.r, ih = H-m.t-m.b;
+  let maxV = 0;
+  series.forEach(s=>s.values.forEach(v=>{ if(v.value>maxV) maxV=v.value; }));
+  const yMax = Math.max(niceMax(maxV*1.25), 1);
+  const y = v => m.t + ih - (v/yMax)*ih;
+  const groupW = iw / categories.length;
+  const barW = Math.min((groupW*0.7)/series.length, 60);
+  const totalBarsW = barW*series.length;
+  const ticks=5;
+  let svg = <svg viewBox="0 0  " xmlns="http://www.w3.org/2000/svg" role="img">;
+  svg += <rect x="0" y="0" width="" height="" fill="white"/>;
+  for(let i=0;i<=ticks;i++){
+    const val=(yMax/ticks)*i; const yy=y(val);
+    svg += <line x1="" y1="" x2="" y2="" stroke="#e7e9ed"/>;
+    svg += <text x="" y="" text-anchor="end" font-size="12" fill="#666">%</text>;
+  }
+  svg += <text x="14" y="" transform="rotate(-90 14 )" text-anchor="middle" font-size="12" fill="#666">再嫁率（%）</text>;
+  categories.forEach((cat,gi)=>{
+    const cx = m.l + gi*groupW + groupW/2;
+    const startX = cx - totalBarsW/2;
+    series.forEach((s,si)=>{
+      const d = s.values[gi] || {value:0,n:0,remarried:0};
+      const bx = startX + si*barW;
+      const by = y(d.value);
+      const bh = Math.max(0, m.t+ih-by);
+      const payload = encodeURIComponent(JSON.stringify({label:cat, series:s.name, value:d.value, n:d.n, remarried:d.remarried}));
+      svg += <rect class="bar" data-d="" x="" y="" width="" height="" rx="2" fill="" opacity="0.9"></rect>;
+      if(d.value>0 && barW>26){
+        svg += <text x="" y="" text-anchor="middle" font-size="10" fill="#444"></text>;
+      }
+    });
+    svg += <text x="" y="" text-anchor="middle" font-size="12" fill="#444"></text>;
+  });
+  svg += <line x1="" y1="" x2="" y2="" stroke="#999"/>;
+  if(opts && opts.xLabel){
+    svg += <text x="" y="" text-anchor="middle" font-size="12" fill="#666"></text>;
+  }
+  svg += </svg>;
+  el.innerHTML = svg;
+  bindBarTooltips(el);
+}
+
+function renderLineChart(containerId, xLabels, series, opts){
+  // series: [{name,color, values:[{x,label,value,n,remarried}]}]
+  const el = document.getElementById(containerId);
+  const W = el.clientWidth || 500;
+  const H = el.clientHeight || 400;
+  const m = {t:20,r:20,b:65,l:58};
+  const iw = W-m.l-m.r, ih = H-m.t-m.b;
+  let maxV=0; series.forEach(s=>s.values.forEach(v=>{ if(v.value>maxV) maxV=v.value; }));
+  const yMax = Math.max(niceMax(maxV*1.25), 1);
+  const y = v => m.t + ih - (v/yMax)*ih;
+  const x = i => m.l + (xLabels.length<=1? iw/2 : (i*(iw/(xLabels.length-1))));
+  const ticks=5;
+  let svg = <svg viewBox="0 0  " xmlns="http://www.w3.org/2000/svg" role="img">;
+  svg += <rect x="0" y="0" width="" height="" fill="white"/>;
+  for(let i=0;i<=ticks;i++){
+    const val=(yMax/ticks)*i; const yy=y(val);
+    svg += <line x1="" y1="" x2="" y2="" stroke="#e7e9ed"/>;
+    svg += <text x="" y="" text-anchor="end" font-size="12" fill="#666">%</text>;
+  }
+  svg += <text x="14" y="" transform="rotate(-90 14 )" text-anchor="middle" font-size="12" fill="#666">再嫁率（%）</text>;
+  xLabels.forEach((lab,i)=>{
+    const xx=x(i);
+    const anchor = i===0?'start':(i===xLabels.length-1?'end':'middle');
+    svg += <text x="" y="" text-anchor="" font-size="11" fill="#555" transform="rotate(-25  )"></text>;
+  });
+  series.forEach(s=>{
+    const pts = s.values.map((v,i)=>${x(i)},).join(' ');
+    svg += <polyline fill="none" stroke="" stroke-width="2.5" points=""></polyline>;
+    s.values.forEach((v,i)=>{
+      const payload = encodeURIComponent(JSON.stringify({label:v.label, series:s.name, value:v.value, n:v.n, remarried:v.remarried}));
+      svg += <circle class="pt" data-d="" cx="" cy="" r="4" fill="" stroke="#fff" stroke-width="1.5"></circle>;
+    });
+  });
+  svg += <line x1="" y1="" x2="" y2="" stroke="#999"/>;
+  if(opts && opts.xLabel){
+    svg += <text x="" y="" text-anchor="middle" font-size="12" fill="#666"></text>;
+  }
+  svg += </svg>;
+  el.innerHTML = svg;
+  bindPointTooltips(el);
+}
+
+function bindBarTooltips(el){
+  el.querySelectorAll('.bar').forEach(rect=>{
+    rect.addEventListener('mousemove', (e)=>{
+      const d = JSON.parse(decodeURIComponent(rect.getAttribute('data-d')));
+      const name = d.series ? ${esc(d.label)} /  : esc(d.label);
+      showTip(<b></b><br>再嫁率：<br>再嫁/樣本： / , e);
+    });
+    rect.addEventListener('mouseleave', hideTip);
+  });
+}
+function bindPointTooltips(el){
+  el.querySelectorAll('.pt').forEach(c=>{
+    c.addEventListener('mousemove', (e)=>{
+      const d = JSON.parse(decodeURIComponent(c.getAttribute('data-d')));
+      showTip(<b> / </b><br>再嫁率：<br>再嫁/樣本： / , e);
+    });
+    c.addEventListener('mouseleave', hideTip);
+  });
+}
+
+function plotHasSon(){
+  const g=getGroup();
+  const rows = g.by_has_son.slice().sort((a,b)=> (a.has_son==='無兒子'?-1:1));
+  renderBarChart('chartHasSon', rows.map(r=>({label:r.has_son, value:r.rate, n:r.n, remarried:r.remarried, color:colorFor(r.has_son)})));
+}
+function plotSonCount(){
+  const g=getGroup();
+  const order=['0人','1人','2人','3人','4人以上'];
+  const rows = g.by_son_count.slice().sort((a,b)=>order.indexOf(a.son_bin)-order.indexOf(b.son_bin));
+  renderBarChart('chartSonCount', rows.map(r=>({label:r.son_bin, value:r.rate, n:r.n, remarried:r.remarried, color:'#5b8bd6'})), {xLabel:'累計兒子數（son_count）'});
+}
+function plotAge(){
+  const g=getGroup();
+  const ages=['10-19','20-29','30-39','40-49','50-59','60+'];
+  const groups=['無兒子','有兒子'];
+  const series = groups.map(name=>({
+    name, color:colorFor(name),
+    values: ages.map(age=>{
+      const r = g.by_age_has_son.find(x=>x.age_group===age && x.has_son===name);
+      return r ? {value:r.rate,n:r.n,remarried:r.remarried} : {value:0,n:0,remarried:0};
+    })
+  }));
+  renderGroupedBarChart('chartAge', ages, series, {xLabel:'年齡組（虛歲 age_in_sui）'});
+}
+function plotDecade(){
+  const g=getGroup();
+  const minN = Number(decadeMinN.value);
+  const decadeSet = Array.from(new Set(g.by_decade_has_son.map(r=>r.decade))).sort((a,b)=>Number(a)-Number(b));
+  // filter by minN (keep decade if any group meets minN? we'll keep points meeting minN per series but need common x)
+  // build common x labels where at least one series has n>=minN
+  const kept = decadeSet.filter(dec => ['無兒子','有兒子'].some(name=>{
+    const r=g.by_decade_has_son.find(x=>x.decade===dec && x.has_son===name); return r && r.n>=minN;
+  }));
+  const labels = kept.map(d=>d+'s');
+  const groups=['無兒子','有兒子'];
+  const series = groups.map(name=>({
+    name, color:colorFor(name),
+    values: kept.map(dec=>{
+      const r=g.by_decade_has_son.find(x=>x.decade===dec && x.has_son===name);
+      return r ? {label:dec+'s', value:r.rate, n:r.n, remarried:r.remarried} : {label:dec+'s', value:0,n:0,remarried:0};
+    }).filter(v=>v.n>=minN || minN===0)
+  }));
+  // rebuild with per-series filtering alignment (simpler: keep common labels but hide points under min by null? easier use common kept)
+  // actually above filter on values breaks alignment. redo properly:
+  const series2 = groups.map(name=>({
+    name, color:colorFor(name),
+    values: kept.map(dec=>{
+      const r=g.by_decade_has_son.find(x=>x.decade===dec && x.has_son===name);
+      return r ? {label:dec+'s', value:r.rate, n:r.n, remarried:r.remarried} : {label:dec+'s', value:0,n:0,remarried:0};
+    })
+  }));
+  renderLineChart('chartDecade', labels, series2, {xLabel:'登記年代（十年）'});
+}
+
+function renderAll(){
+  updateStats();
+  plotHasSon();
+  plotSonCount();
+  plotAge();
+  plotDecade();
+}
+
+groupSel.addEventListener('change', renderAll);
+decadeMinN.addEventListener('change', renderAll);
+window.addEventListener('resize', ()=>{ clearTimeout(window.__rz); window.__rz=setTimeout(renderAll,150); });
+renderAll();
+</script>
+</body>
+</html>
