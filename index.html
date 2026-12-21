@@ -76,9 +76,7 @@
     <tr><td><code>next_remarry</code></td><td class="role">依變數</td><td>記錄該名喪偶者在「下一個冊次期間」是否真的再婚／改嫁，專門拿來做預測或迴歸分析。</td></tr>
     <tr><td><code>remarried_out</code></td><td class="role">原始註記</td><td>清代戶冊原本寫的「孀婦改嫁」註記；主要用來計算改嫁總人次、查重複筆數，並作為生成女性 <code>next_remarry</code> 的依據。</td></tr>
     <tr><td><code>married_out</code></td><td class="role">對照組</td><td>清代戶冊原本寫的「出聘（女子出嫁）」註記；主要用來計算初婚出嫁人次，並與「寡婦改嫁」區隔、對照。</td></tr>
-    <tr><td><code>son_count</code>／<code>daughter_count</code></td><td class="role">分組變數</td><td>判斷有無兒子／女兒，比較不同子女組合的再嫁率。</td></tr>
   </table>
-  <div class="warn">注意：<code>son_count</code>／<code>daughter_count</code> 是「至當年累計出生子女數」，不是「存活子女數」；此處以 <code>son_count &gt; 0</code> 作為「有（存活）兒子」的近似指標。資料沒有直接提供存活與否的欄位。</div>
 
   <div class="controls">
     <div class="control">
