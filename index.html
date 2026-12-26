@@ -127,10 +127,11 @@
 
   <div class="grid" style="margin-top:14px;">
     <div class="card">
-      <h3>5) 年齡組 × 有無兒子 × 再嫁率</h3>
-      <p class="desc">虛歲；兩條線都隨年齡下降，但「無兒子」一路都比「有兒子」高。10–19 歲樣本很少，僅供參考。</p>
+      <h3>5) 年齡組 × 有無兒子 × 再嫁率（20 歲以上）</h3>
+      <p class="desc">虛歲；每一列直接標出再嫁率，可清楚看到「無兒子」在各年齡都比「有兒子」高。</p>
       <div class="legend"><span class="leg"><span class="sw" style="background:#e07a5f"></span>無兒子</span><span class="leg"><span class="sw" style="background:#3d8f5f"></span>有兒子</span></div>
       <div id="chartAge" class="chart tall"></div>
+      <p class="desc" id="ageNote" style="margin:2px 5px 6px;font-size:11.5px;"></p>
     </div>
   </div>
 
@@ -262,6 +263,36 @@ function renderGrouped(id, cats, series, opts){
   svg+='</svg>'; el.innerHTML=svg; bindBar(el);
 }
 
+function renderHGrouped(id, cats, series, opts){
+  var el=document.getElementById(id), W=el.clientWidth||500, H=el.clientHeight||380;
+  var m={t:16,r:64,b:36,l:62}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  var maxV=0; series.forEach(function(s){ s.values.forEach(function(v){ if(v.value>maxV) maxV=v.value; }); });
+  var xMax=Math.max(niceMax(maxV*1.15),1);
+  function x(v){ return m.l+(v/xMax)*iw; }
+  var rowH=ih/cats.length, barH=Math.min(rowH*0.32,18), ticks=5;
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img">';
+  svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="white"/>';
+  for(var i=0;i<=ticks;i++){
+    var val=(xMax/ticks)*i, xx=x(val);
+    svg+='<line x1="'+xx+'" y1="'+m.t+'" x2="'+xx+'" y2="'+(m.t+ih)+'" stroke="#e7e9ed"/>';
+    svg+='<text x="'+xx+'" y="'+(H-m.b+18)+'" text-anchor="middle" font-size="11" fill="#666">'+(Math.round(val*100)/100)+'%</text>';
+  }
+  cats.forEach(function(cat,gi){
+    var cy=m.t+gi*rowH+rowH/2, top=cy-barH-2;
+    series.forEach(function(s,si){
+      var d=s.values[gi]||{value:0,n:0,remarried:0}, by=top+si*(barH+4);
+      var bw=Math.max(d.value>0?2:0, x(d.value)-m.l);
+      var payload=encodeURIComponent(JSON.stringify({label:cat,series:s.name,value:d.value,n:d.n,remarried:d.remarried}));
+      svg+='<rect class="bar" data-d="'+payload+'" x="'+m.l+'" y="'+by+'" width="'+bw+'" height="'+barH+'" rx="2" fill="'+s.color+'" opacity="0.9"/>';
+      svg+='<text x="'+(m.l+bw+6)+'" y="'+(by+barH*0.82)+'" font-size="11" font-weight="600" fill="#333">'+fmtPct(d.value)+'</text>';
+    });
+    svg+='<text x="'+(m.l-9)+'" y="'+(cy+4)+'" text-anchor="end" font-size="11.5" fill="#444">'+esc(cat)+'</text>';
+  });
+  svg+='<line x1="'+m.l+'" y1="'+(m.t+ih)+'" x2="'+(m.l+iw)+'" y2="'+(m.t+ih)+'" stroke="#999"/>';
+  if(opts&&opts.xLabel) svg+='<text x="'+(m.l+iw/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="11" fill="#666">'+esc(opts.xLabel)+'</text>';
+  svg+='</svg>'; el.innerHTML=svg; bindBar(el);
+}
+
 function renderLine(id, labels, series, opts){
   var el=document.getElementById(id), W=el.clientWidth||500, H=el.clientHeight||380;
   var m={t:20,r:16,b:62,l:52}, iw=W-m.l-m.r, ih=H-m.t-m.b;
@@ -320,14 +351,18 @@ function plotSonCount(){
   })}], {xLabel:'累計兒子數（son_count）'});
 }
 function plotAge(){
-  var g=getGroup(), ages=['10-19','20-29','30-39','40-49','50-59','60+'];
+  var g=getGroup(), ages=['20-29','30-39','40-49','50-59','60+'];
   var series=['無兒子','有兒子'].map(function(name){
     return {name:name,color:colorFor(name),values:ages.map(function(a){
       var r=g.by_age_has_son.find(function(x){ return x.age_group===a&&x.has_son===name; });
       return {label:a,value:r?r.rate:0,n:r?r.n:0,remarried:r?r.remarried:0};
     })};
   });
-  renderLine('chartAge', ages, series, {xLabel:'年齡組（虛歲）'});
+  renderHGrouped('chartAge', ages, series, {xLabel:'再嫁率（%）'});
+  var y=g.by_age_has_son.filter(function(x){ return x.age_group==='10-19'; });
+  var a=y.find(function(x){ return x.has_son==='無兒子'; })||{n:0,remarried:0,rate:0};
+  var b=y.find(function(x){ return x.has_son==='有兒子'; })||{n:0,remarried:0,rate:0};
+  document.getElementById('ageNote').innerHTML='註：10–19 歲樣本過少（無子 '+a.remarried+'/'+a.n+'＝'+fmtPct(a.rate)+'、有子 '+b.remarried+'/'+b.n+'＝'+fmtPct(b.rate)+'），不納入上圖比例尺，以免壓縮其他年齡。';
 }
 function plotDecade(){
   var g=getGroup(), minN=Number(decadeMinN.value);
